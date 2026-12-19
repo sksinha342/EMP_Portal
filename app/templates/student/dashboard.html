@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Student Dashboard</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card text-center p-3"><h6>Total Bookings</h6><h3>{{ stats.total_bookings }}</h3></div></div>
+  <div class="col-md-4"><div class="card text-center p-3"><h6>Upcoming Exams</h6><h3>{{ stats.upcoming_exams }}</h3></div></div>
+  <div class="col-md-4"><div class="card text-center p-3"><h6>Completed / Evaluated</h6><h3>{{ stats.completed_exams }}</h3></div></div>
+</div>
+
+<h5>Upcoming Examination Schedule</h5>
+<table class="table table-bordered bg-white mb-4">
+  <thead><tr><th>Exam</th><th>Course</th><th>Date</th><th>Time</th><th>Examiner</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for b in upcoming_bookings %}
+    <tr>
+      <td>{{ b.slot.examination.exam_name }}</td>
+      <td>{{ b.slot.examination.course.course_code }}</td>
+      <td>{{ b.slot.slot_date }}</td>
+      <td>{{ b.slot.start_time }} - {{ b.slot.end_time }}</td>
+      <td>{{ b.slot.examiner.name }}</td>
+      <td><span class="badge bg-success">{{ b.status }}</span></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center">No upcoming examinations scheduled.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h5>Recent Booking Activity</h5>
+<table class="table table-bordered bg-white">
+  <thead><tr><th>Booking ID</th><th>Exam</th><th>Slot</th><th>Status</th><th>Result</th></tr></thead>
+  <tbody>
+    {% for b in recent_bookings %}
+    <tr>
+      <td>#{{ b.id }}</td>
+      <td>{{ b.slot.examination.exam_name }}</td>
+      <td>{{ b.slot.slot_date }} ({{ b.slot.start_time }})</td>
+      <td>{{ b.status }}</td>
+      <td>
+        {% if b.evaluation %}
+          {{ b.evaluation.marks_obtained }} / {{ b.slot.examination.maximum_marks }}
+        {% else %}
+          Pending
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-center">No bookings yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Manage Courses</h3>
+<form method="POST" class="card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-2"><input type="text" name="course_code" class="form-control" placeholder="Code (CS2003)" required></div>
+    <div class="col-md-3"><input type="text" name="course_name" class="form-control" placeholder="Course Name" required></div>
+    <div class="col-md-4"><input type="text" name="description" class="form-control" placeholder="Description"></div>
+    <div class="col-md-2">
+      <select name="status" class="form-select"><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
+    </div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+  </div>
+</form>
+
+<table class="table table-bordered bg-white">
+  <thead><tr><th>ID</th><th>Code</th><th>Name</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for c in courses %}
+    <tr>
+      <form method="POST" action="{{ url_for('admin.edit_course', course_id=c.id) }}">
+        <td>{{ c.id }}</td>
+        <td><input type="text" name="course_code" value="{{ c.course_code }}" class="form-control form-control-sm"></td>
+        <td><input type="text" name="course_name" value="{{ c.course_name }}" class="form-control form-control-sm"></td>
+        <td><input type="text" name="description" value="{{ c.description or '' }}" class="form-control form-control-sm"></td>
+        <td>
+          <select name="status" class="form-select form-select-sm">
+            <option value="Active" {% if c.status=='Active' %}selected{% endif %}>Active</option>
+            <option value="Inactive" {% if c.status=='Inactive' %}selected{% endif %}>Inactive</option>
+          </select>
+        </td>
+        <td class="d-flex gap-1">
+          <button class="btn btn-sm btn-success">Save</button>
+      </form>
+          <form method="POST" action="{{ url_for('admin.delete_course', course_id=c.id) }}">
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

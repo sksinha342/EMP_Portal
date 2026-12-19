@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Booked Students & Evaluation — Slot #{{ slot.id }} ({{ slot.examination.exam_name }})</h3>
+<p class="text-muted">Max Marks: {{ slot.examination.maximum_marks }} | Date: {{ slot.slot_date }} | Time: {{ slot.start_time }} - {{ slot.end_time }}</p>
+
+{% if slot.examination.rubrics %}
+<div class="card p-3 mb-4 bg-white">
+  <h6>Examination Rubrics</h6>
+  <ul class="mb-0">
+    {% for r in slot.examination.rubrics %}
+      <li><strong>{{ r.criterion_name }}</strong> — Max: {{ r.maximum_marks }} (Weightage: {{ r.weightage }}%) {% if r.description %}- {{ r.description }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<table class="table table-bordered bg-white align-middle">
+  <thead>
+    <tr><th>Booking ID</th><th>Student Name</th><th>Email</th><th>Status</th><th>Marks Obtained</th><th>Remarks</th><th>Submit</th></tr>
+  </thead>
+  <tbody>
+    {% for b in bookings %}
+    <tr>
+      <form method="POST" action="{{ url_for('examiner.evaluate_booking', booking_id=b.id) }}">
+        <td>#{{ b.id }}</td>
+        <td>{{ b.student.name }}</td>
+        <td>{{ b.student.email }}</td>
+        <td><span class="badge bg-info text-dark">{{ b.status }}</span></td>
+        <td>
+          <input type="number" step="0.5" name="marks_obtained"
+                 value="{{ b.evaluation.marks_obtained if b.evaluation else '' }}"
+                 max="{{ slot.examination.maximum_marks }}" min="0"
+                 class="form-control form-control-sm" required>
+        </td>
+        <td>
+          <input type="text" name="remarks"
+                 value="{{ b.evaluation.remarks if b.evaluation else '' }}"
+                 placeholder="Evaluation remarks" class="form-control form-control-sm">
+        </td>
+        <td><button class="btn btn-sm btn-primary">Save Evaluation</button></td>
+      </form>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-center">No active bookings in this slot.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{{ url_for('examiner.slots') }}" class="btn btn-secondary">Back to Slots</a>
+{% endblock %}

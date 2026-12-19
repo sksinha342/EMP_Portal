@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Admin Dashboard</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2"><div class="card text-center p-3"><h6>Courses</h6><h3>{{ stats.courses }}</h3></div></div>
+  <div class="col-md-2"><div class="card text-center p-3"><h6>Exams</h6><h3>{{ stats.examinations }}</h3></div></div>
+  <div class="col-md-2"><div class="card text-center p-3"><h6>Examiners</h6><h3>{{ stats.examiners }}</h3></div></div>
+  <div class="col-md-2"><div class="card text-center p-3"><h6>Students</h6><h3>{{ stats.students }}</h3></div></div>
+  <div class="col-md-2"><div class="card text-center p-3"><h6>Slots</h6><h3>{{ stats.slots }}</h3></div></div>
+  <div class="col-md-2"><div class="card text-center p-3"><h6>Bookings</h6><h3>{{ stats.bookings }}</h3></div></div>
+</div>
+
+<form method="GET" class="row g-2 mb-4">
+  <div class="col-md-8">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search students, examiners, examinations, or bookings by Name or ID...">
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary w-100">Search</button>
+  </div>
+  <div class="col-md-2">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary w-100">Reset</a>
+  </div>
+</form>
+
+{% if search_results %}
+<div class="card mb-4">
+  <div class="card-header">Search Results for "{{ q }}"</div>
+  <div class="card-body">
+    <p><strong>Students:</strong> {% for s in search_results.students %}#{{ s.id }} {{ s.name }} ({{ s.email }}) | {% else %}None{% endfor %}</p>
+    <p><strong>Examiners:</strong> {% for e in search_results.examiners %}#{{ e.id }} {{ e.name }} ({{ e.email }}) | {% else %}None{% endfor %}</p>
+    <p><strong>Examinations:</strong> {% for ex in search_results.examinations %}#{{ ex.id }} {{ ex.exam_name }} ({{ ex.status }}) | {% else %}None{% endfor %}</p>
+    <p class="mb-0"><strong>Bookings:</strong> {% for b in search_results.bookings %}Booking #{{ b.id }} - Student: {{ b.student.name }} ({{ b.status }}) | {% else %}None{% endfor %}</p>
+  </div>
+</div>
+{% endif %}
+
+<h5>Recent & Historical Bookings</h5>
+<table class="table table-bordered bg-white">
+  <thead>
+    <tr>
+      <th>ID</th><th>Student</th><th>Exam</th><th>Examiner</th><th>Slot Date</th><th>Status</th><th>Marks</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in recent_bookings %}
+    <tr>
+      <td>{{ b.id }}</td>
+      <td>{{ b.student.name }}</td>
+      <td>{{ b.slot.examination.exam_name }}</td>
+      <td>{{ b.slot.examiner.name }}</td>
+      <td>{{ b.slot.slot_date }} ({{ b.slot.start_time }})</td>
+      <td><span class="badge bg-info text-dark">{{ b.status }}</span></td>
+      <td>{{ b.evaluation.marks_obtained if b.evaluation else 'Pending' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-center">No bookings yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

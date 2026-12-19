@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">My Examination & Booking History</h3>
+
+<table class="table table-bordered bg-white align-middle">
+  <thead>
+    <tr>
+      <th>Booking ID</th><th>Exam</th><th>Slot Schedule</th><th>Examiner</th>
+      <th>Booking Status</th><th>Marks & Feedback</th><th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in bookings %}
+    <tr>
+      <td>#{{ b.id }}</td>
+      <td>{{ b.slot.examination.exam_name }} ({{ b.slot.examination.course.course_code }})</td>
+      <td>{{ b.slot.slot_date }} | {{ b.slot.start_time }} - {{ b.slot.end_time }}</td>
+      <td>{{ b.slot.examiner.name }}</td>
+      <td><span class="badge bg-info text-dark">{{ b.status }}</span></td>
+      <td>
+        {% if b.evaluation %}
+          <strong>{{ b.evaluation.marks_obtained }} / {{ b.slot.examination.maximum_marks }}</strong><br>
+          <small class="text-muted">Remarks: {{ b.evaluation.remarks or 'None' }}</small>
+        {% else %}
+          <span class="text-muted">Not evaluated yet</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if cancel_allowed_map[b.id] %}
+          <form method="POST" action="{{ url_for('student.cancel_booking', booking_id=b.id) }}">
+            <button class="btn btn-sm btn-danger">Cancel</button>
+          </form>
+        {% else %}
+          <span class="text-muted small">-</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-center">No booking history found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

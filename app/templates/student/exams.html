@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Available Examinations</h3>
+
+<form method="GET" class="card p-3 mb-4 bg-white">
+  <div class="row g-2">
+    <div class="col-md-4">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by exam or course name/code...">
+    </div>
+    <div class="col-md-3">
+      <select name="course_id" class="form-select">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+          <option value="{{ c.id }}" {% if course_id == c.id|string %}selected{% endif %}>{{ c.course_code }} - {{ c.course_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="exam_type" class="form-select">
+        <option value="">All Types</option>
+        {% for t in ['Viva', 'Practical', 'Project Demo', 'Assessment'] %}
+          <option value="{{ t }}" {% if exam_type == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100">Filter</button>
+    </div>
+  </div>
+</form>
+
+<table class="table table-bordered bg-white align-middle">
+  <thead>
+    <tr><th>Course</th><th>Exam Name</th><th>Type</th><th>Max Marks</th><th>Booking Status</th><th>Slots</th></tr>
+  </thead>
+  <tbody>
+    {% for e in exams %}
+    <tr>
+      <td>{{ e.course.course_code }} - {{ e.course.course_name }}</td>
+      <td>{{ e.exam_name }}</td>
+      <td>{{ e.exam_type }}</td>
+      <td>{{ e.maximum_marks }}</td>
+      <td>
+        {% if booking_open_map[e.id] %}
+          <span class="badge bg-success">Booking Open</span>
+        {% else %}
+          <span class="badge bg-secondary">Closed</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if e.id in my_active_exam_ids %}
+          <span class="badge bg-info text-dark">Already Booked</span>
+        {% endif %}
+        <a href="{{ url_for('student.view_slots', exam_id=e.id) }}" class="btn btn-sm btn-primary">View Slots</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center">No examinations found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

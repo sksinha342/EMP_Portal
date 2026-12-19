@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Manage Examinations & Timelines</h3>
+<form method="POST" class="card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-3">
+      <label class="form-label small">Course</label>
+      <select name="course_id" class="form-select" required>
+        {% for c in courses %}<option value="{{ c.id }}">{{ c.course_code }} - {{ c.course_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Exam Name</label>
+      <input type="text" name="exam_name" class="form-control" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Type</label>
+      <select name="exam_type" class="form-select">
+        <option>Viva</option><option>Practical</option><option>Project Demo</option><option>Assessment</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Duration (min)</label>
+      <input type="number" name="duration_minutes" value="30" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Max Marks</label>
+      <input type="number" name="maximum_marks" value="100" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Slot Creation Start</label>
+      <input type="datetime-local" name="slot_creation_start" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Slot Creation End</label>
+      <input type="datetime-local" name="slot_creation_end" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Booking Start</label>
+      <input type="datetime-local" name="slot_booking_start" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Booking End</label>
+      <input type="datetime-local" name="slot_booking_end" class="form-control">
+    </div>
+    <div class="col-12 mt-2">
+      <button class="btn btn-primary">Create Examination</button>
+    </div>
+  </div>
+</form>
+
+<table class="table table-bordered bg-white align-middle">
+  <thead>
+    <tr><th>ID</th><th>Course</th><th>Exam</th><th>Status</th><th>Slot Window</th><th>Booking Window</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for e in exams %}
+    <tr>
+      <td>{{ e.id }}</td>
+      <td>{{ e.course.course_code }}</td>
+      <td>{{ e.exam_name }} ({{ e.exam_type }}, {{ e.maximum_marks }}M)</td>
+      <td><span class="badge bg-secondary">{{ e.status }}</span></td>
+      <td>
+        <form method="POST" action="{{ url_for('admin.toggle_exam_window', exam_id=e.id, window='slot_creation') }}">
+          <button class="btn btn-sm {{ 'btn-success' if e.slot_creation_open else 'btn-outline-secondary' }}">
+            {{ 'Open (Click to Close)' if e.slot_creation_open else 'Closed (Click to Open)' }}
+          </button>
+        </form>
+      </td>
+      <td>
+        <form method="POST" action="{{ url_for('admin.toggle_exam_window', exam_id=e.id, window='booking') }}">
+          <button class="btn btn-sm {{ 'btn-success' if e.booking_open else 'btn-outline-secondary' }}">
+            {{ 'Open (Click to Close)' if e.booking_open else 'Closed (Click to Open)' }}
+          </button>
+        </form>
+      </td>
+      <td class="d-flex gap-1">
+        <a href="{{ url_for('admin.rubrics', exam_id=e.id) }}" class="btn btn-sm btn-info">Rubrics</a>
+        <form method="POST" action="{{ url_for('admin.delete_examination', exam_id=e.id) }}">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Manage Examination Slots</h3>
+
+<form method="POST" class="card p-3 mb-4 bg-white">
+  <h5>Create New Slot</h5>
+  <div class="row g-2">
+    <div class="col-md-4">
+      <label class="form-label small">Examination</label>
+      <select name="examination_id" class="form-select" required>
+        {% for e in exams %}
+          <option value="{{ e.id }}">{{ e.exam_name }} ({{ e.course.course_code }}) - Slot Open: {{ e.slot_creation_open }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Date</label>
+      <input type="date" name="slot_date" class="form-control" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Start Time</label>
+      <input type="time" name="start_time" class="form-control" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">End Time</label>
+      <input type="time" name="end_time" class="form-control" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Capacity</label>
+      <input type="number" name="max_capacity" min="1" value="10" class="form-control" required>
+    </div>
+    <div class="col-12 mt-2">
+      <button class="btn btn-primary">Create Slot</button>
+    </div>
+  </div>
+</form>
+
+<table class="table table-bordered bg-white align-middle">
+  <thead><tr><th>ID</th><th>Exam</th><th>Date</th><th>Start</th><th>End</th><th>Capacity</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for s in slots %}
+    {% set locked = slot_locks[s.id] %}
+    <tr>
+      <form method="POST" action="{{ url_for('examiner.edit_slot', slot_id=s.id) }}">
+        <td>#{{ s.id }}</td>
+        <td>{{ s.examination.exam_name }}</td>
+        <td><input type="date" name="slot_date" value="{{ s.slot_date }}" class="form-control form-control-sm" {% if locked %}disabled{% endif %}></td>
+        <td><input type="time" name="start_time" value="{{ s.start_time.strftime('%H:%M') }}" class="form-control form-control-sm" {% if locked %}disabled{% endif %}></td>
+        <td><input type="time" name="end_time" value="{{ s.end_time.strftime('%H:%M') }}" class="form-control form-control-sm" {% if locked %}disabled{% endif %}></td>
+        <td><input type="number" name="max_capacity" value="{{ s.max_capacity }}" class="form-control form-control-sm" {% if locked %}disabled{% endif %}></td>
+        <td class="d-flex gap-1">
+          {% if not locked %}
+            <button class="btn btn-sm btn-success">Save</button>
+          </form>
+            <form method="POST" action="{{ url_for('examiner.delete_slot', slot_id=s.id) }}">
+              <button class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          {% else %}
+            </form>
+            <span class="badge bg-secondary">Booking Started</span>
+          {% endif %}
+          <a href="{{ url_for('examiner.slot_students', slot_id=s.id) }}" class="btn btn-sm btn-info">Students</a>
+        </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

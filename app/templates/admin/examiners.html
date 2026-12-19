@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Add & Manage Examiners</h3>
+<form method="POST" class="card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-2"><input type="text" name="name" class="form-control" placeholder="Name" required></div>
+    <div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email" required></div>
+    <div class="col-md-2"><input type="password" name="password" class="form-control" placeholder="Password" required></div>
+    <div class="col-md-2"><input type="text" name="department" class="form-control" placeholder="Department"></div>
+    <div class="col-md-2"><input type="text" name="contact_details" class="form-control" placeholder="Contact"></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+  </div>
+</form>
+
+<table class="table table-bordered bg-white mb-4">
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for ex in examiners %}
+    <tr>
+      <td>{{ ex.id }}</td><td>{{ ex.name }}</td><td>{{ ex.email }}</td>
+      <td>{{ ex.examiner_profile.department if ex.examiner_profile else '-' }}</td>
+      <td>{{ ex.examiner_profile.status if ex.examiner_profile else '-' }}</td>
+      <td class="d-flex gap-1">
+        <form method="POST" action="{{ url_for('admin.update_examiner_status', user_id=ex.id, action='approve') }}">
+          <button class="btn btn-sm btn-success">Approve</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.update_examiner_status', user_id=ex.id, action='deactivate') }}">
+          <button class="btn btn-sm btn-warning">Deactivate</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h4>Registered Students</h4>
+<table class="table table-bordered bg-white">
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Active</th></tr></thead>
+  <tbody>
+    {% for s in students %}
+    <tr><td>{{ s.id }}</td><td>{{ s.name }}</td><td>{{ s.email }}</td><td>{{ s.is_active }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

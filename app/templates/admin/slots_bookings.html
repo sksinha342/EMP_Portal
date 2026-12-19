@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>All Examination Slots (Reassign Examiner)</h3>
+<table class="table table-bordered bg-white mb-4">
+  <thead><tr><th>Slot ID</th><th>Exam</th><th>Date & Time</th><th>Seats</th><th>Current Examiner</th><th>Reassign Examiner</th></tr></thead>
+  <tbody>
+    {% for s in slots %}
+    <tr>
+      <td>{{ s.id }}</td>
+      <td>{{ s.examination.exam_name }}</td>
+      <td>{{ s.slot_date }} ({{ s.start_time }} - {{ s.end_time }})</td>
+      <td>{{ s.available_seats }}/{{ s.max_capacity }} ({{ s.status }})</td>
+      <td>{{ s.examiner.name }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('admin.reassign_examiner', slot_id=s.id) }}" class="d-flex gap-1">
+          <select name="examiner_id" class="form-select form-select-sm">
+            {% for ex in approved_examiners %}
+              <option value="{{ ex.id }}" {% if ex.id == s.examiner_id %}selected{% endif %}>{{ ex.name }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-sm btn-primary">Update</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h3>All Bookings (Reschedule Booking)</h3>
+<table class="table table-bordered bg-white">
+  <thead><tr><th>Booking ID</th><th>Student</th><th>Exam</th><th>Current Slot</th><th>Status</th><th>Reschedule To Slot</th></tr></thead>
+  <tbody>
+    {% for b in bookings %}
+    <tr>
+      <td>{{ b.id }}</td>
+      <td>{{ b.student.name }}</td>
+      <td>{{ b.slot.examination.exam_name }}</td>
+      <td>#{{ b.slot.id }} ({{ b.slot.slot_date }} {{ b.slot.start_time }})</td>
+      <td>{{ b.status }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('admin.reschedule_booking', booking_id=b.id) }}" class="d-flex gap-1">
+          <select name="new_slot_id" class="form-select form-select-sm">
+            {% for s in b.slot.examination.slots %}
+              {% if s.available_seats > 0 %}
+                <option value="{{ s.id }}">Slot #{{ s.id }} ({{ s.slot_date }} {{ s.start_time }} - {{ s.examiner.name }})</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+          <button class="btn btn-sm btn-warning">Reschedule</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

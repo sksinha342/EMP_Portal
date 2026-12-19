@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Examiner Dashboard</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center p-3"><h6>Assigned Exams</h6><h3>{{ stats.assigned_exams }}</h3></div></div>
+  <div class="col-md-3"><div class="card text-center p-3"><h6>Created Slots</h6><h3>{{ stats.created_slots }}</h3></div></div>
+  <div class="col-md-3"><div class="card text-center p-3"><h6>Booked Students</h6><h3>{{ stats.booked_students }}</h3></div></div>
+  <div class="col-md-3"><div class="card text-center p-3"><h6>Pending Evaluations</h6><h3>{{ stats.pending_evaluations }}</h3></div></div>
+</div>
+
+<h5>Assigned Examinations</h5>
+<table class="table table-bordered bg-white mb-4">
+  <thead><tr><th>ID</th><th>Course</th><th>Exam Name</th><th>Type</th><th>Max Marks</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for e in assigned_exams %}
+    <tr>
+      <td>{{ e.id }}</td>
+      <td>{{ e.course.course_code }}</td>
+      <td>{{ e.exam_name }}</td>
+      <td>{{ e.exam_type }}</td>
+      <td>{{ e.maximum_marks }}</td>
+      <td>{{ e.status }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center">No assigned examinations yet. Create a slot to get assigned.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h5>My Examination Slots</h5>
+<table class="table table-bordered bg-white">
+  <thead><tr><th>Slot ID</th><th>Exam</th><th>Date</th><th>Time</th><th>Seats</th><th>Students</th></tr></thead>
+  <tbody>
+    {% for s in slots %}
+    <tr>
+      <td>#{{ s.id }}</td>
+      <td>{{ s.examination.exam_name }}</td>
+      <td>{{ s.slot_date }}</td>
+      <td>{{ s.start_time }} - {{ s.end_time }}</td>
+      <td>{{ s.available_seats }}/{{ s.max_capacity }}</td>
+      <td><a href="{{ url_for('examiner.slot_students', slot_id=s.id) }}" class="btn btn-sm btn-primary">View & Evaluate</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center">No slots created yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
